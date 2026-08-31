@@ -1,7 +1,7 @@
 import React from 'react';
 import { CardBackStyle, FeltTheme, SoundPack, ThemeSettings } from '../types';
 import { CardBackArt, DECK_DEFINITIONS } from './CardBackArt';
-import { X, Volume2, VolumeX, Eye, Type, Award, DollarSign, Layers } from 'lucide-react';
+import { X, Volume2, VolumeX, Eye, Type, Award, DollarSign, Layers, Download } from 'lucide-react';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -9,6 +9,7 @@ interface SettingsModalProps {
   onClose: () => void;
   onUpdateSettings: (newSettings: Partial<ThemeSettings>) => void;
   onOpenDeckGallery?: () => void;
+  onOpenInstall?: () => void;
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
@@ -17,6 +18,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onClose,
   onUpdateSettings,
   onOpenDeckGallery,
+  onOpenInstall,
 }) => {
   if (!isOpen) return null;
 
@@ -314,6 +316,31 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               />
             </div>
           </div>
+
+          {/* Local Download & Installation Section */}
+          {onOpenInstall && (
+            <div className="bg-emerald-950/30 border border-emerald-500/30 rounded-xl p-4 flex items-center justify-between gap-3">
+              <div className="space-y-0.5">
+                <p className="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Download & Install Solitaire Locally</span>
+                </p>
+                <p className="text-[11px] text-slate-400">
+                  Install desktop PWA, download native ANSI C engine package, or export Node.js project.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenInstall();
+                }}
+                className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold shrink-0 shadow transition-all"
+              >
+                Install Options
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Footer */}

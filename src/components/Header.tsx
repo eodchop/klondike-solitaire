@@ -16,7 +16,8 @@ import {
   Layers,
   Calendar,
   Globe,
-  Trophy
+  Trophy,
+  Download
 } from 'lucide-react';
 import { ScoringMode } from '../types';
 
@@ -46,6 +47,7 @@ interface HeaderProps {
   onOpenLeaderboard?: () => void;
   onToggleSound: () => void;
   onOpenCCode: () => void;
+  onOpenInstall?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -74,6 +76,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenLeaderboard,
   onToggleSound,
   onOpenCCode,
+  onOpenInstall,
 }) => {
   const [isNewGameMenuOpen, setIsNewGameMenuOpen] = useState(false);
 
@@ -308,6 +311,19 @@ export const Header: React.FC<HeaderProps> = ({
           >
             <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-indigo-400" />
             <span className="hidden md:inline">DECKS</span>
+          </button>
+        )}
+
+        {/* Install / Download Locally Button */}
+        {onOpenInstall && (
+          <button
+            id="install-locally-btn"
+            onClick={onOpenInstall}
+            className="bg-emerald-950/80 hover:bg-emerald-900/90 text-emerald-300 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 border border-emerald-500/40 shadow-md hover:border-emerald-400 transition-all hover:scale-105 active:scale-95"
+            title="Download and Install Locally (PWA / C Engine / Node.js)"
+          >
+            <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400" />
+            <span className="hidden sm:inline">INSTALL</span>
           </button>
         )}
 

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="50%" stop-color="#1e1b4b" />
+      <stop offset="100%" stop-color="#020617" />
+    </linearGradient>
+    <linearGradient id="cardFront" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#f1f5f9" />
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#d97706" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#000" flood-opacity="0.6"/>
+    </filter>
+  </defs>
+  
+  <!-- App Background -->
+  <rect width="512" height="512" rx="110" fill="url(#bg)"/>
+  <rect width="504" height="504" x="4" y="4" rx="106" fill="none" stroke="#6366f1" stroke-width="4" stroke-opacity="0.3"/>
+
+  <!-- Tilted Background Card (Ace of Spades) -->
+  <g transform="translate(256,256) rotate(-14) translate(-256,-256)" filter="url(#shadow)">
+    <rect x="120" y="110" width="220" height="310" rx="18" fill="url(#cardFront)" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="145" y="155" font-family="system-ui, sans-serif" font-weight="900" font-size="34" fill="#0f172a">A</text>
+    <path d="M152 165 C146 172 136 182 144 192 C149 198 155 194 152 202 L154 202 C151 194 157 198 162 192 C170 182 160 172 154 165 Z" fill="#0f172a"/>
+    <path d="M230 220 C205 250 165 290 198 330 C219 355 243 340 230 372 L238 372 C225 340 249 355 270 330 C303 290 263 250 238 220 Z" fill="#0f172a"/>
+  </g>
+
+  <!-- Front Tilted Card (King of Hearts with Crown) -->
+  <g transform="translate(256,256) rotate(10) translate(-256,-256)" filter="url(#shadow)">
+    <rect x="170" y="90" width="220" height="310" rx="18" fill="url(#cardFront)" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="195" y="135" font-family="system-ui, sans-serif" font-weight="900" font-size="34" fill="#e11d48">K</text>
+    <path d="M205 152 C198 145 188 155 196 168 L205 178 L214 168 C222 155 212 145 205 152 Z" fill="#e11d48"/>
+    <path d="M280 200 C250 170 210 210 242 262 L280 302 L318 262 C350 210 310 170 280 200 Z" fill="#e11d48"/>
+    <!-- Gold Crown on K -->
+    <path d="M260 160 L270 180 L280 165 L290 180 L300 160 L305 195 L255 195 Z" fill="url(#gold)" stroke="#78350f" stroke-width="1.5"/>
+  </g>
+
+  <!-- Floating Sparkles -->
+  <circle cx="110" cy="110" r="8" fill="#fbbf24"/>
+  <circle cx="410" cy="120" r="10" fill="#fbbf24"/>
+  <circle cx="390" cy="420" r="7" fill="#60a5fa"/>
+</svg>

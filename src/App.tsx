@@ -44,6 +44,7 @@ import { StatsModal } from './components/StatsModal';
 import { SettingsModal } from './components/SettingsModal';
 import { WinModal } from './components/WinModal';
 import { CCodeModal } from './components/CCodeModal';
+import { InstallModal } from './components/InstallModal';
 import { StartupDeckModal } from './components/StartupDeckModal';
 import { DailyChallengeBar } from './components/DailyChallengeBar';
 import { DailyChallengeModal } from './components/DailyChallengeModal';
@@ -69,6 +70,7 @@ export default function App() {
   // Modals & Cascade
   const [isStatsOpen, setIsStatsOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isInstallOpen, setIsInstallOpen] = useState(false);
   const [isDeckPickerOpen, setIsDeckPickerOpen] = useState(() => {
     const s = loadSettings();
     return s.showStartupDeckPicker !== false;
@@ -805,6 +807,7 @@ export default function App() {
           }}
           onToggleSound={() => handleUpdateSettings({ soundEnabled: !settings.soundEnabled })}
           onOpenCCode={() => setIsCCodeOpen(true)}
+          onOpenInstall={() => setIsInstallOpen(true)}
         />
 
         {/* Daily Challenge Top Banner when active */}
@@ -867,6 +870,12 @@ export default function App() {
       )}
 
       {/* Modals */}
+      <InstallModal
+        isOpen={isInstallOpen}
+        onClose={() => setIsInstallOpen(false)}
+        onOpenCCode={() => setIsCCodeOpen(true)}
+      />
+
       <CCodeModal
         isOpen={isCCodeOpen}
         onClose={() => setIsCCodeOpen(false)}
@@ -885,6 +894,7 @@ export default function App() {
         onClose={() => setIsSettingsOpen(false)}
         onUpdateSettings={handleUpdateSettings}
         onOpenDeckGallery={() => setIsDeckPickerOpen(true)}
+        onOpenInstall={() => setIsInstallOpen(true)}
       />
 
       <StartupDeckModal
