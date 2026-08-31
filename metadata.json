@@ -1,0 +1,6 @@
+{
+  "name": "Klondike Solitaire",
+  "description": "A classic Klondike Solitaire game with drag-and-drop mechanics, undo history, statistics tracking, and customizable felt themes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
