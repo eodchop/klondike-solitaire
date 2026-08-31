@@ -1,6 +1,7 @@
 import React from 'react';
-import { Trophy, Clock, Play, BarChart3, Sparkles, RefreshCw } from 'lucide-react';
+import { Trophy, Clock, Play, BarChart3, Sparkles, RefreshCw, Globe, Award } from 'lucide-react';
 import { ScoringMode } from '../types';
+import { formatDateReadable } from '../utils/dailyChallenge';
 
 interface WinModalProps {
   isOpen: boolean;
@@ -11,10 +12,13 @@ interface WinModalProps {
   isNewBestTime: boolean;
   scoringMode?: ScoringMode;
   seed?: number;
+  isDailyChallenge?: boolean;
+  dailyChallengeDate?: string;
   onPlayAgain: () => void;
   onReplayDeal: () => void;
   onViewStats: () => void;
   onTriggerCascade: () => void;
+  onOpenLeaderboard?: () => void;
 }
 
 export const WinModal: React.FC<WinModalProps> = ({
@@ -26,10 +30,13 @@ export const WinModal: React.FC<WinModalProps> = ({
   isNewBestTime,
   scoringMode = 'standard',
   seed,
+  isDailyChallenge = false,
+  dailyChallengeDate,
   onPlayAgain,
   onReplayDeal,
   onViewStats,
   onTriggerCascade,
+  onOpenLeaderboard,
 }) => {
   if (!isOpen) return null;
 
@@ -43,24 +50,48 @@ export const WinModal: React.FC<WinModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md animate-fadeIn">
       <div
         id="win-modal-card"
-        className="bg-slate-900 border-2 border-indigo-500/80 rounded-2xl w-full max-w-md shadow-2xl shadow-indigo-500/20 p-6 sm:p-8 text-center relative overflow-hidden"
+        className={`bg-slate-900 border-2 rounded-2xl w-full max-w-md shadow-2xl p-6 sm:p-8 text-center relative overflow-hidden ${
+          isDailyChallenge
+            ? 'border-amber-400/90 shadow-amber-500/30 ring-2 ring-amber-400/40'
+            : 'border-indigo-500/80 shadow-indigo-500/20'
+        }`}
       >
         {/* Decorative background glow */}
-        <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-48 h-48 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none" />
+        <div
+          className={`absolute -top-24 left-1/2 -translate-x-1/2 w-48 h-48 rounded-full blur-3xl pointer-events-none ${
+            isDailyChallenge ? 'bg-amber-500/25' : 'bg-indigo-500/20'
+          }`}
+        />
 
         {/* Victory Icon */}
         <div className="mx-auto w-16 h-16 bg-gradient-to-tr from-amber-500 to-yellow-300 rounded-2xl flex items-center justify-center shadow-lg shadow-amber-500/30 mb-4 border border-amber-200/50 animate-bounce">
           <Trophy className="w-8 h-8 text-slate-950" />
         </div>
 
-        <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight uppercase">
-          Victory Achieved!
-        </h2>
-        <p className="text-sm text-indigo-300 mt-1">
-          {scoringMode === 'vegas'
-            ? 'Full House! You cleared all 52 cards for max Vegas payout!'
-            : 'You conquered all 4 suits in Klondike Solitaire!'}
-        </p>
+        {isDailyChallenge ? (
+          <>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-black uppercase tracking-wider mb-2">
+              <Sparkles className="w-3.5 h-3.5" /> Daily Crown Collected! 👑
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight uppercase">
+              Challenge Won!
+            </h2>
+            <p className="text-xs sm:text-sm text-amber-200/90 mt-1 font-medium">
+              {dailyChallengeDate ? formatDateReadable(dailyChallengeDate) : 'Today\'s Daily Challenge'}
+            </p>
+          </>
+        ) : (
+          <>
+            <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight uppercase">
+              Victory Achieved!
+            </h2>
+            <p className="text-sm text-indigo-300 mt-1">
+              {scoringMode === 'vegas'
+                ? 'Full House! You cleared all 52 cards for max Vegas payout!'
+                : 'You conquered all 4 suits in Klondike Solitaire!'}
+            </p>
+          </>
+        )}
 
         {/* Score & Time Badges */}
         <div className="grid grid-cols-3 gap-3 my-6">
@@ -96,6 +127,17 @@ export const WinModal: React.FC<WinModalProps> = ({
             <p className="text-lg font-black font-mono text-white mt-0.5">{moves}</p>
           </div>
         </div>
+
+        {/* Daily Challenge Leaderboard Link */}
+        {isDailyChallenge && onOpenLeaderboard && (
+          <button
+            onClick={onOpenLeaderboard}
+            className="w-full mb-3 py-3 px-4 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-slate-950 rounded-xl text-xs font-black flex items-center justify-center gap-2 shadow-lg shadow-amber-900/40 border border-amber-200 transition-all cursor-pointer"
+          >
+            <Globe className="w-4 h-4" />
+            <span>SEE YOUR RANK ON WORLDWIDE LEADERBOARD</span>
+          </button>
+        )}
 
         {/* Card Cascade Animation trigger */}
         <button

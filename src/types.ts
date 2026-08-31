@@ -24,6 +24,31 @@ export interface DraggedItem {
 
 export type ScoringMode = 'standard' | 'vegas';
 
+export interface DailyChallengeCompletion {
+  date: string; // YYYY-MM-DD
+  seed: number;
+  completed: boolean;
+  score: number;
+  timeSeconds: number;
+  moves: number;
+  completedAt: number;
+  crown: boolean;
+}
+
+export interface LeaderboardEntry {
+  rank: number;
+  playerName: string;
+  avatar: string;
+  countryCode: string;
+  countryName: string;
+  score: number;
+  timeSeconds: number;
+  moves: number;
+  isCurrentUser?: boolean;
+  crownEarned: boolean;
+  date: string;
+}
+
 export interface GameState {
   stock: Card[];
   waste: Card[];
@@ -40,6 +65,8 @@ export interface GameState {
   passesRemaining: number; // For Vegas mode (Draw 3 allows 3 passes, Draw 1 allows 1 pass)
   scoringMode: ScoringMode;
   selectedCard: { card: Card; location: CardLocation } | null;
+  isDailyChallenge?: boolean;
+  dailyChallengeDate?: string;
 }
 
 export interface HistorySnapshot {
@@ -76,6 +103,10 @@ export interface SolitaireStats {
   totalTimePlayed: number;
   vegasBankroll: number;
   history: GameHistoryEntry[];
+  dailyChallenges: Record<string, DailyChallengeCompletion>;
+  playerName: string;
+  playerCountry: string;
+  playerAvatar: string;
 }
 
 export type FeltTheme = 'emerald' | 'navy' | 'crimson' | 'obsidian' | 'mahogany';

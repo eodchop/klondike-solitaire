@@ -13,7 +13,10 @@ import {
   Award,
   ChevronDown,
   DollarSign,
-  Layers
+  Layers,
+  Calendar,
+  Globe,
+  Trophy
 } from 'lucide-react';
 import { ScoringMode } from '../types';
 
@@ -29,6 +32,8 @@ interface HeaderProps {
   vegasBankroll: number;
   seed: number;
   dealType: 'random' | 'winnable';
+  isDailyChallenge?: boolean;
+  hasTodayCrown?: boolean;
   onUndo: () => void;
   onHint: () => void;
   onAutoComplete: () => void;
@@ -37,6 +42,8 @@ interface HeaderProps {
   onOpenStats: () => void;
   onOpenSettings: () => void;
   onOpenDeckPicker?: () => void;
+  onOpenDailyChallenge?: () => void;
+  onOpenLeaderboard?: () => void;
   onToggleSound: () => void;
   onOpenCCode: () => void;
 }
@@ -53,6 +60,8 @@ export const Header: React.FC<HeaderProps> = ({
   vegasBankroll,
   seed,
   dealType,
+  isDailyChallenge = false,
+  hasTodayCrown = false,
   onUndo,
   onHint,
   onAutoComplete,
@@ -61,6 +70,8 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenStats,
   onOpenSettings,
   onOpenDeckPicker,
+  onOpenDailyChallenge,
+  onOpenLeaderboard,
   onToggleSound,
   onOpenCCode,
 }) => {
@@ -112,8 +123,32 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
 
-        {/* Quick mobile sound toggle */}
+        {/* Quick mobile buttons */}
         <div className="flex items-center gap-1.5 md:hidden">
+          {onOpenDailyChallenge && (
+            <button
+              id="mobile-daily-btn"
+              onClick={onOpenDailyChallenge}
+              className={`p-2 rounded-lg border text-amber-300 relative ${
+                hasTodayCrown
+                  ? 'bg-amber-950/60 border-amber-500/50'
+                  : 'bg-gradient-to-r from-amber-600 to-amber-500 text-slate-950 font-black border-amber-300 shadow-md animate-pulse'
+              }`}
+              title="Daily Challenge"
+            >
+              <Trophy className="w-4 h-4" />
+            </button>
+          )}
+          {onOpenLeaderboard && (
+            <button
+              id="mobile-leaderboard-btn"
+              onClick={onOpenLeaderboard}
+              className="p-2 rounded-lg bg-slate-800 border border-slate-700 text-amber-400 hover:text-white"
+              title="Worldwide Leaderboard"
+            >
+              <Globe className="w-4 h-4" />
+            </button>
+          )}
           <button
             id="mobile-sound-toggle-btn"
             onClick={onToggleSound}
@@ -230,29 +265,62 @@ export const Header: React.FC<HeaderProps> = ({
           <span className="hidden lg:inline">REPLAY</span>
         </button>
 
-        {/* Desktop C Source */}
-        <button
-          id="c-code-btn"
-          onClick={onOpenCCode}
-          className="bg-slate-800 hover:bg-slate-700 text-slate-100 px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 border border-indigo-500/40 shadow-md hover:border-indigo-400 transition-all text-indigo-300"
-          title="View & Download C Source Code & Raylib GUI"
-        >
-          <Code2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-indigo-400" />
-          <span className="hidden sm:inline">C SOURCE</span>
-        </button>
+        {/* Daily Challenge Button */}
+        {onOpenDailyChallenge && (
+          <button
+            id="daily-challenge-btn"
+            onClick={onOpenDailyChallenge}
+            className={`px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-black flex items-center gap-1.5 border shadow-md transition-all ${
+              isDailyChallenge
+                ? 'bg-amber-500 text-slate-950 border-amber-300 ring-2 ring-amber-400/50 shadow-amber-900/30'
+                : hasTodayCrown
+                ? 'bg-slate-800 hover:bg-slate-700 text-amber-300 border-amber-500/40 hover:border-amber-400'
+                : 'bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-slate-950 border-amber-300 shadow-amber-900/40 animate-pulse'
+            }`}
+            title="Play Today's Worldwide Seeded Challenge"
+          >
+            <Trophy className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            <span>DAILY</span>
+            {hasTodayCrown && <span className="text-[10px]">👑</span>}
+          </button>
+        )}
+
+        {/* Worldwide Leaderboard Button */}
+        {onOpenLeaderboard && (
+          <button
+            id="leaderboard-btn"
+            onClick={onOpenLeaderboard}
+            className="hidden sm:flex bg-slate-800 hover:bg-slate-700 text-slate-100 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold items-center gap-1.5 border border-amber-500/30 shadow-md hover:border-amber-400 transition-all text-amber-300"
+            title="Worldwide Daily Leaderboard & Rankings"
+          >
+            <Globe className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400" />
+            <span className="hidden lg:inline">LEADERBOARD</span>
+          </button>
+        )}
 
         {/* Decks Gallery Button */}
         {onOpenDeckPicker && (
           <button
             id="deck-picker-btn"
             onClick={onOpenDeckPicker}
-            className="bg-slate-800 hover:bg-slate-700 text-slate-100 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 border border-amber-500/40 shadow-md hover:border-amber-400 transition-all text-amber-300"
+            className="bg-slate-800 hover:bg-slate-700 text-slate-100 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 border border-indigo-500/40 shadow-md hover:border-indigo-400 transition-all text-indigo-300"
             title="Choose from 10 Handcrafted Deck Styles"
           >
-            <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400" />
+            <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-indigo-400" />
             <span className="hidden md:inline">DECKS</span>
           </button>
         )}
+
+        {/* Desktop C Source */}
+        <button
+          id="c-code-btn"
+          onClick={onOpenCCode}
+          className="bg-slate-800 hover:bg-slate-700 text-slate-100 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 border border-slate-600 shadow-md hover:border-slate-500 transition-all text-slate-300"
+          title="View & Download C Source Code & Raylib GUI"
+        >
+          <Code2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400" />
+          <span className="hidden xl:inline">C SOURCE</span>
+        </button>
 
         {/* Stats Button */}
         <button
@@ -299,9 +367,21 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Dropdown Options */}
           {isNewGameMenuOpen && (
             <div
-              className="absolute right-0 mt-2 w-48 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl z-50 py-1.5 animate-fadeIn"
+              className="absolute right-0 mt-2 w-52 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl z-50 py-1.5 animate-fadeIn"
               onMouseLeave={() => setIsNewGameMenuOpen(false)}
             >
+              {onOpenDailyChallenge && (
+                <button
+                  onClick={() => {
+                    setIsNewGameMenuOpen(false);
+                    onOpenDailyChallenge();
+                  }}
+                  className="w-full text-left px-4 py-2 text-xs font-bold text-amber-300 hover:bg-slate-800 flex items-center gap-2 border-b border-slate-800 pb-2 mb-1"
+                >
+                  <Trophy className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Daily Challenge 👑</span>
+                </button>
+              )}
               <button
                 onClick={() => {
                   setIsNewGameMenuOpen(false);

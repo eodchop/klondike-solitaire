@@ -28,6 +28,10 @@ export const DEFAULT_STATS: SolitaireStats = {
   totalTimePlayed: 0,
   vegasBankroll: 0,
   history: [],
+  dailyChallenges: {},
+  playerName: 'SolitaireAce',
+  playerCountry: 'US',
+  playerAvatar: '👑',
 };
 
 export function loadStats(): SolitaireStats {
@@ -40,6 +44,10 @@ export function loadStats(): SolitaireStats {
       ...parsed,
       vegasBankroll: typeof parsed.vegasBankroll === 'number' ? parsed.vegasBankroll : 0,
       history: Array.isArray(parsed.history) ? parsed.history : [],
+      dailyChallenges: typeof parsed.dailyChallenges === 'object' && parsed.dailyChallenges !== null ? parsed.dailyChallenges : {},
+      playerName: typeof parsed.playerName === 'string' && parsed.playerName ? parsed.playerName : 'SolitaireAce',
+      playerCountry: typeof parsed.playerCountry === 'string' && parsed.playerCountry ? parsed.playerCountry : 'US',
+      playerAvatar: typeof parsed.playerAvatar === 'string' && parsed.playerAvatar ? parsed.playerAvatar : '👑',
     };
   } catch {
     return DEFAULT_STATS;
@@ -52,6 +60,56 @@ export function saveStats(stats: SolitaireStats): void {
   } catch (err) {
     console.error('Failed to save stats to localStorage', err);
   }
+}
+
+export function recordDailyChallengeResult(params: {
+  date: string;
+  seed: number;
+  score: number;
+  timeSeconds: number;
+  moves: number;
+  completed: boolean;
+  crown: boolean;
+}): SolitaireStats {
+  const currentStats = loadStats();
+  const existing = currentStats.dailyChallenges[params.date];
+
+  // Keep highest score or first completion
+  const isBetterScore = !existing || params.score > existing.score;
+
+  const newDailyChallenges = {
+    ...currentStats.dailyChallenges,
+    [params.date]: {
+      date: params.date,
+      seed: params.seed,
+      completed: true,
+      score: isBetterScore ? params.score : existing.score,
+      timeSeconds: isBetterScore ? params.timeSeconds : existing.timeSeconds,
+      moves: isBetterScore ? params.moves : existing.moves,
+      completedAt: Date.now(),
+      crown: true,
+    },
+  };
+
+  const updatedStats: SolitaireStats = {
+    ...currentStats,
+    dailyChallenges: newDailyChallenges,
+  };
+
+  saveStats(updatedStats);
+  return updatedStats;
+}
+
+export function updatePlayerProfile(name: string, country: string, avatar: string): SolitaireStats {
+  const currentStats = loadStats();
+  const updatedStats: SolitaireStats = {
+    ...currentStats,
+    playerName: name.trim() || 'SolitaireAce',
+    playerCountry: country || 'US',
+    playerAvatar: avatar || '👑',
+  };
+  saveStats(updatedStats);
+  return updatedStats;
 }
 
 export function recordGameResult(
@@ -108,6 +166,10 @@ export function recordGameResult(
     totalTimePlayed: newTotalTime,
     vegasBankroll: newVegasBankroll,
     history: updatedHistory,
+    dailyChallenges: currentStats.dailyChallenges || {},
+    playerName: currentStats.playerName || 'SolitaireAce',
+    playerCountry: currentStats.playerCountry || 'US',
+    playerAvatar: currentStats.playerAvatar || '👑',
   };
 
   saveStats(updatedStats);

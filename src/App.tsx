@@ -29,11 +29,14 @@ import {
   loadStats,
   saveStats,
   recordGameResult,
+  recordDailyChallengeResult,
+  updatePlayerProfile,
   resetAllStats,
   loadSettings,
   saveSettings,
 } from './utils/storage';
 import { soundManager } from './utils/sound';
+import { getTodayDateString, getDailySeed } from './utils/dailyChallenge';
 import { Header } from './components/Header';
 import { GameBoard } from './components/GameBoard';
 import { FooterStats } from './components/FooterStats';
@@ -42,6 +45,9 @@ import { SettingsModal } from './components/SettingsModal';
 import { WinModal } from './components/WinModal';
 import { CCodeModal } from './components/CCodeModal';
 import { StartupDeckModal } from './components/StartupDeckModal';
+import { DailyChallengeBar } from './components/DailyChallengeBar';
+import { DailyChallengeModal } from './components/DailyChallengeModal';
+import { LeaderboardModal } from './components/LeaderboardModal';
 import { VictoryCardCascade } from './components/VictoryCardCascade';
 import { Lightbulb, Info } from 'lucide-react';
 
@@ -67,6 +73,9 @@ export default function App() {
     const s = loadSettings();
     return s.showStartupDeckPicker !== false;
   });
+  const [isDailyModalOpen, setIsDailyModalOpen] = useState(false);
+  const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
+  const [selectedLeaderboardDate, setSelectedLeaderboardDate] = useState<string>(getTodayDateString());
   const [isWinModalOpen, setIsWinModalOpen] = useState(false);
   const [isCCodeOpen, setIsCCodeOpen] = useState(false);
   const [showVictoryCascade, setShowVictoryCascade] = useState(false);
@@ -148,7 +157,7 @@ export default function App() {
 
     const vegasChange = gameState.scoringMode === 'vegas' ? finalScore : 0;
 
-    const updatedStats = recordGameResult({
+    let updatedStats = recordGameResult({
       won: true,
       score: finalScore,
       moves: finalMoves,
@@ -158,10 +167,24 @@ export default function App() {
       seed: gameState.seed,
       vegasChange,
     });
+
+    // Record Daily Challenge Completion & Crown
+    if (gameState.isDailyChallenge && gameState.dailyChallengeDate) {
+      updatedStats = recordDailyChallengeResult({
+        date: gameState.dailyChallengeDate,
+        seed: gameState.seed,
+        score: finalScore,
+        timeSeconds: finalSeconds,
+        moves: finalMoves,
+        completed: true,
+        crown: true,
+      });
+    }
+
     setStats(updatedStats);
     setIsWinModalOpen(true);
     setShowVictoryCascade(true);
-  }, [stats.bestScore, stats.bestTimeSeconds, gameState.drawCount, gameState.scoringMode, gameState.seed]);
+  }, [stats.bestScore, stats.bestTimeSeconds, gameState.drawCount, gameState.scoringMode, gameState.seed, gameState.isDailyChallenge, gameState.dailyChallengeDate]);
 
   // Check win condition whenever foundations change
   useEffect(() => {
@@ -195,14 +218,16 @@ export default function App() {
       ? (options.winnable ? 'winnable' : 'random')
       : (settings.winnableDealsOnly ? 'winnable' : 'random');
 
-    setGameState(
-      dealGame({
+    setGameState({
+      ...dealGame({
         drawCount: count,
         dealType,
         seed: options?.seed,
         scoringMode: settings.scoringMode,
-      })
-    );
+      }),
+      isDailyChallenge: false,
+      dailyChallengeDate: undefined,
+    });
     setUndoStack([]);
     setHint(null);
     setHintMessage(null);
@@ -211,10 +236,52 @@ export default function App() {
     soundManager.playCardFlip();
   }, [gameState.isStarted, gameState.isWon, gameState.moves, gameState.score, gameState.timeSeconds, gameState.drawCount, gameState.scoringMode, gameState.seed, settings.drawCount, settings.winnableDealsOnly, settings.scoringMode]);
 
+  // Start Daily Challenge
+  const handleStartDailyChallenge = useCallback((dateStr?: string) => {
+    const targetDate = dateStr || getTodayDateString();
+    const seed = getDailySeed(targetDate);
+
+    // Deal deterministic game for the worldwide seed
+    const newDeal = dealGame({
+      drawCount: 1,
+      dealType: 'winnable',
+      seed,
+      scoringMode: 'standard',
+    });
+
+    autoSolvingRef.current = false;
+    setGameState({
+      ...newDeal,
+      isDailyChallenge: true,
+      dailyChallengeDate: targetDate,
+    });
+    setUndoStack([]);
+    setHint(null);
+    setHintMessage(null);
+    setIsWinModalOpen(false);
+    setShowVictoryCascade(false);
+    soundManager.playCardFlip();
+  }, []);
+
   // Replay current exact seed
   const handleReplayCurrentDeal = useCallback(() => {
-    handleNewGame({ seed: gameState.seed, winnable: gameState.dealType === 'winnable' });
-  }, [handleNewGame, gameState.seed, gameState.dealType]);
+    if (gameState.isDailyChallenge && gameState.dailyChallengeDate) {
+      handleStartDailyChallenge(gameState.dailyChallengeDate);
+    } else {
+      handleNewGame({ seed: gameState.seed, winnable: gameState.dealType === 'winnable' });
+    }
+  }, [handleNewGame, handleStartDailyChallenge, gameState.seed, gameState.dealType, gameState.isDailyChallenge, gameState.dailyChallengeDate]);
+
+  // Exit Daily Challenge mode
+  const handleExitDailyChallenge = useCallback(() => {
+    handleNewGame();
+  }, [handleNewGame]);
+
+  // Player Profile update handler
+  const handleUpdatePlayerProfile = useCallback((name: string, country: string, avatar: string) => {
+    const updated = updatePlayerProfile(name, country, avatar);
+    setStats(updated);
+  }, []);
 
   // Undo Handler
   const handleUndo = useCallback(() => {
@@ -721,6 +788,8 @@ export default function App() {
           vegasBankroll={stats.vegasBankroll}
           seed={gameState.seed}
           dealType={gameState.dealType}
+          isDailyChallenge={gameState.isDailyChallenge}
+          hasTodayCrown={Boolean(stats.dailyChallenges[getTodayDateString()]?.completed)}
           onUndo={handleUndo}
           onHint={handleHint}
           onAutoComplete={handleAutoComplete}
@@ -729,9 +798,30 @@ export default function App() {
           onOpenStats={() => setIsStatsOpen(true)}
           onOpenSettings={() => setIsSettingsOpen(true)}
           onOpenDeckPicker={() => setIsDeckPickerOpen(true)}
+          onOpenDailyChallenge={() => setIsDailyModalOpen(true)}
+          onOpenLeaderboard={() => {
+            setSelectedLeaderboardDate(gameState.dailyChallengeDate || getTodayDateString());
+            setIsLeaderboardOpen(true);
+          }}
           onToggleSound={() => handleUpdateSettings({ soundEnabled: !settings.soundEnabled })}
           onOpenCCode={() => setIsCCodeOpen(true)}
         />
+
+        {/* Daily Challenge Top Banner when active */}
+        {gameState.isDailyChallenge && gameState.dailyChallengeDate && (
+          <DailyChallengeBar
+            date={gameState.dailyChallengeDate}
+            seed={gameState.seed}
+            completion={stats.dailyChallenges[gameState.dailyChallengeDate]}
+            onOpenCalendar={() => setIsDailyModalOpen(true)}
+            onOpenLeaderboard={() => {
+              setSelectedLeaderboardDate(gameState.dailyChallengeDate || getTodayDateString());
+              setIsLeaderboardOpen(true);
+            }}
+            onRestartChallenge={() => handleStartDailyChallenge(gameState.dailyChallengeDate)}
+            onExitChallenge={handleExitDailyChallenge}
+          />
+        )}
 
         {/* Hint Notification Banner */}
         {hintMessage && (
@@ -806,6 +896,36 @@ export default function App() {
         onClose={() => setIsDeckPickerOpen(false)}
       />
 
+      <DailyChallengeModal
+        isOpen={isDailyModalOpen}
+        dailyChallenges={stats.dailyChallenges}
+        currentPlayingDate={gameState.dailyChallengeDate}
+        onClose={() => setIsDailyModalOpen(false)}
+        onSelectDate={(dateStr) => {
+          handleStartDailyChallenge(dateStr);
+        }}
+        onOpenLeaderboardForDate={(dateStr) => {
+          setSelectedLeaderboardDate(dateStr);
+          setIsDailyModalOpen(false);
+          setIsLeaderboardOpen(true);
+        }}
+      />
+
+      <LeaderboardModal
+        isOpen={isLeaderboardOpen}
+        selectedDate={selectedLeaderboardDate}
+        dailyChallenges={stats.dailyChallenges}
+        playerName={stats.playerName}
+        playerCountry={stats.playerCountry}
+        playerAvatar={stats.playerAvatar}
+        onClose={() => setIsLeaderboardOpen(false)}
+        onSelectDate={(dateStr) => setSelectedLeaderboardDate(dateStr)}
+        onUpdateProfile={handleUpdatePlayerProfile}
+        onPlayDateChallenge={(dateStr) => {
+          handleStartDailyChallenge(dateStr);
+        }}
+      />
+
       <WinModal
         isOpen={isWinModalOpen}
         score={gameState.score}
@@ -815,9 +935,16 @@ export default function App() {
         isNewBestTime={winRecordFlags.isNewBestTime}
         scoringMode={gameState.scoringMode}
         seed={gameState.seed}
+        isDailyChallenge={gameState.isDailyChallenge}
+        dailyChallengeDate={gameState.dailyChallengeDate}
         onPlayAgain={() => handleNewGame()}
         onReplayDeal={handleReplayCurrentDeal}
         onTriggerCascade={() => setShowVictoryCascade(true)}
+        onOpenLeaderboard={() => {
+          setSelectedLeaderboardDate(gameState.dailyChallengeDate || getTodayDateString());
+          setIsWinModalOpen(false);
+          setIsLeaderboardOpen(true);
+        }}
         onViewStats={() => {
           setIsWinModalOpen(false);
           setIsStatsOpen(true);
